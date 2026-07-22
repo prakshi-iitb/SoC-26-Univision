@@ -12,7 +12,7 @@ nodes:
   - id: cam
     block: capture        # S0 - Capture
     config:
-      source: "stub://camera"
+      source: "test.jpeg"
       width: 640
       height: 480
 

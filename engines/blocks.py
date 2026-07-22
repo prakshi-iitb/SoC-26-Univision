@@ -7,9 +7,10 @@ testable without GPU dependencies; when a backend is unavailable the block
 falls back to a deterministic stub so pipelines still validate and run.
 """
 from __future__ import annotations
-
+import cv2
 import time
 from typing import Any
+from engines.yolo_detector import detect as yolo_detect
 
 from core.blocks import Block, BlockResult, PortSpec, register
 from engines.types import (
@@ -30,16 +31,27 @@ class CaptureBlock(Block):
     outputs = (PortSpec("frame", Frame),)
 
     def run(self, inputs: dict[str, Any]) -> BlockResult:
-        source = inputs.get("source", self.config.get("source", "stub://camera"))
+        source = inputs.get("source", self.config.get("source", "test.jpg"))
+
+        image = cv2.imread(source)
+
+        if image is None:
+         raise FileNotFoundError(f"Could not load image: {source}")
+
+        height, width = image.shape[:2]
+
         idx = int(self.config.get("_index", 0))
         self.config["_index"] = idx + 1
+
         frame = Frame(
-            index=idx,
-            timestamp=time.time(),
-            width=int(self.config.get("width", 640)),
-            height=int(self.config.get("height", 480)),
-            source=source,
+              index=idx,
+              timestamp=time.time(),
+              width=width,
+              height=height,
+              data=image,
+             source=source,
         )
+
         return BlockResult(outputs={"frame": frame})
 
 
@@ -80,7 +92,7 @@ class DetectBlock(Block):
 
     def run(self, inputs: dict[str, Any]) -> BlockResult:
         frame: NormalizedFrame = inputs["frame"]
-        detector = self.config.get("detector")
+        detector = self.config.get("detector", yolo_detect)
         items: list[Detection] = []
         if callable(detector):
             items = list(detector(frame))
