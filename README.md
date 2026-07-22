@@ -367,13 +367,233 @@ The agent tool layer is treated as an **untrusted boundary in, bounded contract 
 
 ---
 
+# VIGIL: YOLOv8 Integration, Adjudicator & FreeLLMAPI Evaluation
 
-## 📜 License & Attribution
+## Overview
 
-VIGIL is released under the **[Apache-2.0](./LICENSE)** license. It is an educational synthesis inspired by — and crediting — four upstream projects: [roboflow/inference](https://github.com/roboflow/inference) · [pysource-com/VisoNode](https://github.com/pysource-com/VisoNode) · [SharpAI/DeepCamera](https://github.com/SharpAI/DeepCamera) · [GetStream/Vision-Agents](https://github.com/GetStream/Vision-Agents) — with **all reasoning powered exclusively by [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi)**. All trademarks and code belong to their respective owners.
+As part of this project, the VIGIL vision pipeline was extended by integrating the Ultralytics YOLOv8 object detector into the DetectBlock of the S0–S3 pipeline. The reasoning layer was further enhanced by integrating the Adjudicator module with the FreeLLMAPI provider, enabling automated risk assessment on validated detections.
+
+The implementation preserves the modular block-based architecture of VIGIL while replacing the stub detector with a functional YOLOv8 inference engine and extending the reasoning pipeline with a resilient multi-key FreeLLMAPI provider.
+
+The project supports:
+
+- Image-based object detection
+- Batch image evaluation
+- Recorded video processing
+- Bounding box visualization
+- Detection statistics generation
+- Adjudicator-based risk assessment
+- Multi-key FreeLLMAPI support with automatic failover
+
+The implementation uses the pretrained **Ultralytics YOLOv8n** model for object detection.
+
+---
+
+# Evaluation Dataset
+
+The pipeline was evaluated on:
+
+- 10 public traffic scene images
+- 1 recorded traffic video
+
+The dataset contains multiple road users including:
+
+- Pedestrians
+- Cars
+- Trucks
+- Buses
+- Motorcycles
+- Bicycles
+
+allowing evaluation across several object categories.
+
+---
+
+# Implemented Features
+
+## Vision Pipeline
+
+- Integrated YOLOv8 into DetectBlock.
+- Replaced the default stub detector.
+- Modified CaptureBlock to load image inputs.
+- Added batch image processing.
+- Added recorded video processing.
+- Generated annotated output images.
+- Generated annotated output videos.
+- Generated detection statistics.
+
+## Reasoning Pipeline
+
+- Integrated the Adjudicator with validated detections.
+- Added FreeLLMAPI reasoning support.
+- Implemented multiple API key support.
+- Added automatic API key failover.
+- Added graceful fallback to heuristic reasoning when the external reasoning backend is unavailable.
+- Verified complete reasoning pipeline execution.
+
+---
+
+# Evaluation Results
+
+The integrated YOLOv8 detector was evaluated on public traffic scene images and a recorded traffic video.
+
+| Metric | Result |
+|--------|-------:|
+| Images Tested | 10 |
+| Video Frames Processed | 236 |
+| Total Image Detections | 80 |
+| Total Video Detections | 4561 |
+| Average Detection Confidence | 0.61 |
+| Average Pipeline Processing Time | 137.51 ms/image |
+
+---
+
+# Evaluation Observations
+
+## Vision Evaluation
+
+- Successfully detected multiple object categories across images and video.
+- Stable inference on traffic scenes containing vehicles and pedestrians.
+- Generated annotated output images and videos.
+- Integrated seamlessly into the existing VIGIL architecture without modifying the overall pipeline design.
+
+## Reasoning Evaluation
+
+- Successfully integrated the Adjudicator into the evaluation pipeline.
+- Verified invocation of the FreeLLMAPI provider after validated detections.
+- Successfully tested automatic API key retry and failover.
+- Confirmed graceful fallback behaviour when the reasoning backend was unavailable.
+- The pipeline continued execution without interruption despite backend failures.
+
+---
+
+# Detected Object Classes
+
+The integrated YOLOv8 model successfully detected multiple object categories including:
+
+- Person
+- Car
+- Truck
+- Bus
+- Bicycle
+- Motorcycle
+
+---
+
+# Output Samples
+
+## Image Detection
+
+<p align="center">
+  <img src="outputs/image3.jpg" width="700">
+</p>
+
+---
+
+## Multi-Class Detection
+
+<p align="center">
+  <img src="outputs/image5.jpg" width="700">
+</p>
+
+---
+
+## Recorded Video Processing
+
+<p align="center">
+  <img src="outputs/video_frame.jpeg" width="700">
+</p>
+
+---
+
+# Future Improvements
+
+Future improvements include:
+
+- Deployment with a production FreeLLMAPI server
+- Live camera stream support
+- Multi-camera processing
+- Object tracking
+- Real-time dashboard visualization
+- Performance optimization for higher FPS
+
+---
+
+# Implementation Summary
+
+## 1. YOLOv8 Integration
+
+- Integrated the Ultralytics YOLOv8 object detector into the DetectBlock.
+- Replaced the default stub detector.
+- Converted YOLO predictions into the project's `Detection` dataclass.
+
+---
+
+## 2. Image Processing Pipeline
+
+- Modified CaptureBlock to support loading images from disk.
+- Successfully executed the complete S0–S3 pipeline.
+- Generated structured detection outputs.
+
+---
+
+## 3. Batch Image Evaluation
+
+- Developed `run_pipeline.py`.
+- Processed multiple images automatically.
+- Generated detection statistics and annotated outputs.
+
+---
+
+## 4. Video Processing
+
+- Developed `run_video.py`.
+- Added frame-by-frame video inference.
+- Generated annotated output videos.
+
+---
+
+## 5. Adjudicator Integration
+
+- Integrated the Adjudicator into the image evaluation pipeline.
+- Generated `RiskEvent` outputs from validated detections.
+- Fixed repository issues related to `RiskEvent` initialization.
+- Verified successful reasoning pipeline execution.
+
+---
+
+## 6. FreeLLMAPI Provider Enhancement
+
+- Extended the FreeLLMAPI provider to support multiple API keys.
+- Implemented automatic sequential retry using configured API keys.
+- Added graceful failover when keys encounter connection failures, quota exhaustion or backend errors.
+- Verified uninterrupted pipeline execution through heuristic fallback when the external reasoning backend was unavailable.
+
+---
+
+# Files Modified
+
+- `engines/blocks.py`
+- `engines/yolo_detector.py`
+- `config/pipeline.yaml`
+- `run_pipeline.py`
+- `run_pipeline_with_adjudicator.py`
+- `run_video.py`
+- `agent/adjudicator.py`
+- `agent/freellmapi_client.py`
+
+---
+
+# License & Attribution
+
+VIGIL is released under the **Apache-2.0 License**.
+
+This educational implementation builds upon the VIGIL framework and incorporates concepts from several open-source computer vision projects, including Roboflow Inference, VisoNode, DeepCamera and Vision Agents. Large Language Model based reasoning is enabled through the FreeLLMAPI project.
+
+---
 
 <div align="center">
 
-**Built as a layered learning map · read it bottom-up (L1 → L5) and you learn the whole stack.**
+### Built as a modular computer vision and reasoning pipeline combining object detection with intelligent risk assessment.
 
 </div>
